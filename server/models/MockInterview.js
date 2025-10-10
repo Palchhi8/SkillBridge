@@ -139,7 +139,7 @@ MockInterviewSchema.methods.addQuestion = function(questionData) {
 };
 
 MockInterviewSchema.methods.updateUserSkills = async function() {
-  const UserSkill = mongoose.model('UserSkill');
+  const UserSkill = this.constructor.model('UserSkill');
   
   for (const question of this.questions) {
     if (question.questionScore >= 70 && question.keywords.length > 0) {
@@ -170,7 +170,7 @@ MockInterviewSchema.methods.updateUserSkills = async function() {
 
 MockInterviewSchema.statics.getUserInterviewStats = function(userId, limit = 10) {
   return this.aggregate([
-    { $match: { user: mongoose.Types.ObjectId(userId) } },
+    { $match: { user: new mongoose.Types.ObjectId(userId) } },
     { $sort: { createdAt: -1 } },
     { $limit: limit },
     {
@@ -202,7 +202,7 @@ MockInterviewSchema.statics.getPerformanceTrend = function(userId, days = 30) {
   return this.aggregate([
     {
       $match: {
-        user: mongoose.Types.ObjectId(userId),
+        user: new mongoose.Types.ObjectId(userId),
         createdAt: { $gte: startDate }
       }
     },
