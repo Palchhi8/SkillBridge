@@ -98,7 +98,7 @@ UserSkillSchema.statics.findNeedingValidation = function(userId, daysSince = 30)
 
 UserSkillSchema.statics.getUserSkillSummary = function(userId) {
   return this.aggregate([
-    { $match: { user: mongoose.Types.ObjectId(userId) } },
+    { $match: { user: new mongoose.Types.ObjectId(userId) } },
     {
       $group: {
         _id: null,

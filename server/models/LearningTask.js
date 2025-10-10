@@ -123,7 +123,7 @@ LearningTaskSchema.statics.findByStatus = function(roadmapId, status) {
 
 LearningTaskSchema.statics.calculateTotalDuration = function(roadmapId) {
   return this.aggregate([
-    { $match: { roadmapId: mongoose.Types.ObjectId(roadmapId) } },
+    { $match: { roadmapId: new mongoose.Types.ObjectId(roadmapId) } },
     { $group: { _id: null, totalHours: { $sum: '$estimatedDuration' } } }
   ]);
 };
@@ -131,7 +131,8 @@ LearningTaskSchema.statics.calculateTotalDuration = function(roadmapId) {
 LearningTaskSchema.pre('save', async function(next) {
   if (this.isNew || this.isModified('estimatedDuration')) {
     try {
-      const roadmap = await mongoose.model('LearningRoadmap')
+      const LearningRoadmap = this.constructor.model('LearningRoadmap');
+      const roadmap = await LearningRoadmap
         .findById(this.roadmapId)
         .populate('user');
       
