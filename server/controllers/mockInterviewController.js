@@ -17,6 +17,32 @@ exports.createInterview = async (req, res, next) => {
         message: 'Focus area is required'
       });
     }
+
+    // Validate enum values according to MockInterview model
+    const validInterviewTypes = ['Technical', 'Behavioral', 'System Design', 'Mixed', 'Custom'];
+    const validDifficulties = ['Beginner', 'Intermediate', 'Advanced'];
+    
+    if (!validInterviewTypes.includes(interviewType)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid interview type. Must be one of: ${validInterviewTypes.join(', ')}`
+      });
+    }
+
+    if (!validDifficulties.includes(difficulty)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid difficulty. Must be one of: ${validDifficulties.join(', ')}`
+      });
+    }
+
+    // Validate duration
+    if (duration < 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Duration must be at least 1 minute'
+      });
+    }
     let jobProfile = null;
     if (jobProfileId) {
       jobProfile = await JobProfile.findOne({
@@ -50,8 +76,7 @@ exports.createInterview = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Create interview error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -123,8 +148,7 @@ exports.getInterviews = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get interviews error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -155,8 +179,7 @@ exports.getInterview = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get interview error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -177,6 +200,32 @@ exports.addQuestion = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Question text, user answer, AI feedback, and question score are required'
+      });
+    }
+
+    // Validate enum values
+    const validDifficulties = ['Easy', 'Medium', 'Hard'];
+    const validCategories = ['Technical', 'Behavioral', 'System Design', 'Problem Solving', 'Cultural Fit'];
+    
+    if (!validDifficulties.includes(difficulty)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid difficulty. Must be one of: ${validDifficulties.join(', ')}`
+      });
+    }
+
+    if (!validCategories.includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid category. Must be one of: ${validCategories.join(', ')}`
+      });
+    }
+
+    // Validate question score range
+    if (questionScore < 0 || questionScore > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Question score must be between 0 and 100'
       });
     }
 
@@ -219,8 +268,7 @@ exports.addQuestion = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Add question error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 exports.completeInterview = async (req, res, next) => {
@@ -263,8 +311,7 @@ exports.completeInterview = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Complete interview error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -308,8 +355,7 @@ exports.updateInterview = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Update interview error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 exports.deleteInterview = async (req, res, next) => {
@@ -334,8 +380,7 @@ exports.deleteInterview = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Delete interview error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -401,8 +446,7 @@ exports.getInterviewStats = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get interview stats error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -436,8 +480,7 @@ exports.getInterviewsByFocus = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get interviews by focus error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -465,8 +508,7 @@ exports.generatePracticeQuestions = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Generate practice questions error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -485,8 +527,7 @@ exports.getRecommendations = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get recommendations error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 

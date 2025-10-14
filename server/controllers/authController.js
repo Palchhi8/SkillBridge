@@ -1,5 +1,6 @@
 const { validationResult } = require('express-validator');
 const User = require('../models/User');
+
 exports.register = async (req, res, next) => {
   try {
 
@@ -17,6 +18,12 @@ exports.register = async (req, res, next) => {
     const existingUser = await User.findOne({
       $or: [{ email }, { username }]
     });
+
+    try{
+      console.log(req.body);
+    } catch (error) {
+      console.error('Error logging request body:', error);
+    }
 
     if (existingUser) {
       return res.status(400).json({
@@ -38,8 +45,28 @@ exports.register = async (req, res, next) => {
     sendTokenResponse(user, 201, res, 'User registered successfully');
 
   } catch (error) {
-    console.error('Registration error:', error);
-    next(error);
+    if (error.code === 11000) {
+      const field = Object.keys(error.keyValue)[0];
+      return res.status(400).json({
+        success: false,
+        message: `${field} already exists`
+      });
+    }
+    
+
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(val => val.message);
+      return res.status(400).json({
+        success: false,
+        message: 'Validation Error',
+        errors: messages
+      });
+    }
+    
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -77,8 +104,10 @@ exports.login = async (req, res, next) => {
     sendTokenResponse(user, 200, res, 'Login successful');
 
   } catch (error) {
-    console.error('Login error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -104,8 +133,10 @@ exports.getMe = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get me error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -159,8 +190,10 @@ exports.updateDetails = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Update details error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -192,8 +225,10 @@ exports.updatePassword = async (req, res, next) => {
     sendTokenResponse(user, 200, res, 'Password updated successfully');
 
   } catch (error) {
-    console.error('Update password error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -241,8 +276,10 @@ exports.forgotPassword = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Forgot password error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 

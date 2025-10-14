@@ -48,8 +48,7 @@ exports.createRoadmap = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Create roadmap error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -96,8 +95,7 @@ exports.getRoadmaps = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get roadmaps error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -134,8 +132,7 @@ exports.getRoadmap = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get roadmap error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -178,8 +175,7 @@ exports.updateRoadmap = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Update roadmap error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -208,8 +204,7 @@ exports.deleteRoadmap = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Delete roadmap error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -257,8 +252,7 @@ exports.getCrashCourseTasks = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get crash course tasks error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -290,8 +284,7 @@ exports.getRoadmapProgress = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get roadmap progress error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -347,8 +340,7 @@ exports.generateRoadmapFromJobProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Generate roadmap error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 

@@ -11,11 +11,28 @@ exports.createJobProfile = async (req, res, next) => {
         message: 'Input mode is required'
       });
     }
-    const validationError = validateInputMode(inputMode, rawJDText, rawResumeText);
-    if (validationError) {
+
+    // Validate inputMode enum according to JobProfile model
+    const validInputModes = ['JD_Only', 'Resume_Only', 'Both'];
+    if (!validInputModes.includes(inputMode)) {
       return res.status(400).json({
         success: false,
-        message: validationError
+        message: `Invalid input mode. Must be one of: ${validInputModes.join(', ')}`
+      });
+    }
+
+    // Validate required fields based on inputMode
+    if ((inputMode === 'JD_Only' || inputMode === 'Both') && !rawJDText) {
+      return res.status(400).json({
+        success: false,
+        message: 'Job description text is required for this input mode'
+      });
+    }
+
+    if ((inputMode === 'Resume_Only' || inputMode === 'Both') && !rawResumeText) {
+      return res.status(400).json({
+        success: false,
+        message: 'Resume text is required for this input mode'
       });
     }
 
@@ -39,8 +56,7 @@ exports.createJobProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Create job profile error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -94,8 +110,7 @@ exports.getJobProfiles = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get job profiles error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -119,8 +134,7 @@ exports.getJobProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get job profile error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -173,8 +187,7 @@ exports.updateJobProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Update job profile error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -208,8 +221,7 @@ exports.deleteJobProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Delete job profile error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 exports.setCurrentJobProfile = async (req, res, next) => {
@@ -238,8 +250,7 @@ exports.setCurrentJobProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Set current job profile error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -291,8 +302,7 @@ exports.getAnalysisSummary = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get analysis summary error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 const validateInputMode = (inputMode, rawJDText, rawResumeText) => {
@@ -352,7 +362,6 @@ const performAnalysis = async (jobProfile) => {
     return analysis;
 
   } catch (error) {
-    console.error('Analysis error:', error);
   
     return {
       analysisScore: 50,

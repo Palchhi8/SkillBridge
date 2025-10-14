@@ -57,8 +57,10 @@ exports.getAllSkills = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get all skills error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -83,8 +85,7 @@ exports.getSkill = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get skill error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -96,6 +97,22 @@ exports.addSkill = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Skill name and proficiency are required'
+      });
+    }
+
+    // Validate proficiency range according to UserSkill model
+    if (proficiency < 0 || proficiency > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Proficiency must be between 0 and 5'
+      });
+    }
+
+    // Validate skillName length
+    if (skillName.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Skill name cannot be more than 100 characters'
       });
     }
 
@@ -132,8 +149,7 @@ exports.addSkill = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Add skill error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -145,6 +161,14 @@ exports.updateSkill = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Proficiency is required'
+      });
+    }
+
+    // Validate proficiency range according to UserSkill model
+    if (proficiency < 0 || proficiency > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Proficiency must be between 0 and 5'
       });
     }
 
@@ -169,8 +193,7 @@ exports.updateSkill = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Update skill error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -200,8 +223,7 @@ exports.validateSkill = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Validate skill error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -232,8 +254,7 @@ exports.deleteSkill = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Delete skill error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -254,8 +275,7 @@ exports.getSkillsNeedingValidation = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get skills needing validation error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -280,8 +300,7 @@ exports.getSkillsByProficiency = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get skills by proficiency error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -367,8 +386,7 @@ exports.bulkAddSkills = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Bulk add skills error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
@@ -396,8 +414,7 @@ exports.getSkillSuggestions = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get skill suggestions error:', error);
-    next(error);
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 
