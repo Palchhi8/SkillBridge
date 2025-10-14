@@ -18,32 +18,22 @@ exports.protect = async (req, res, next) => {
       });
     }
 
-    try {
- 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      
-      const user = await User.findById(decoded.id).select('-password');
-      
-      if (!user) {
-        return res.status(401).json({
-          success: false,
-          message: 'Token is valid but user no longer exists'
-        });
-      }
-
-      req.user = user;
-      next();
-    } catch (error) {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.userId || decoded.id).select('-password');
+    
+    if (!user) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid token'
+        message: 'User not found'
       });
     }
+
+    req.user = user;
+    next();
   } catch (error) {
-    console.error('Auth middleware error:', error);
-    return res.status(500).json({
+    return res.status(401).json({
       success: false,
-      message: 'Server error in authentication'
+      message: 'Invalid token'
     });
   }
 };
@@ -87,7 +77,7 @@ exports.optionalAuth = async (req, res, next) => {
         }
       } catch (error) {
         
-        console.log('Optional auth - invalid token:', error.message);
+
       }
     }
 

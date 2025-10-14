@@ -31,8 +31,10 @@ exports.getProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get profile error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -85,8 +87,10 @@ exports.updateProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Update profile error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -138,8 +142,10 @@ exports.getDashboard = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get dashboard error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -173,8 +179,10 @@ exports.updateStreak = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Update streak error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -214,8 +222,10 @@ exports.setCurrentJobProfile = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Set current job profile error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -229,8 +239,10 @@ exports.getStats = async (req, res, next) => {
     });
 
   } catch (error) {
-    console.error('Get stats error:', error);
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: 'Server Error'
+    });
   }
 };
 
@@ -271,7 +283,6 @@ const getUserStats = async (userId) => {
     };
 
   } catch (error) {
-    console.error('Get user stats error:', error);
     return {
       skills: { totalSkills: 0, averageProficiency: 0 },
       interviews: { totalInterviews: 0, averageScore: 0 },

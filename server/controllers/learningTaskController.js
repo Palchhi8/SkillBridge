@@ -1,6 +1,7 @@
 const LearningTask = require('../models/LearningTask');
 const LearningRoadmap = require('../models/LearningRoadmap');
 const UserSkill = require('../models/UserSkill');
+const User = require('../models/User');
 
 exports.getTasksByRoadmap = async (req, res, next) => {
   try {
@@ -126,6 +127,36 @@ exports.createTask = async (req, res, next) => {
       });
     }
 
+    // Validate according to LearningTask model constraints
+    if (skillName.trim().length === 0 || skillName.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Skill name is required and cannot be more than 100 characters'
+      });
+    }
+
+    if (estimatedDuration < 0.5 || estimatedDuration > 200) {
+      return res.status(400).json({
+        success: false,
+        message: 'Estimated duration must be between 0.5 and 200 hours'
+      });
+    }
+
+    if (priorityWeight < 1 || priorityWeight > 10) {
+      return res.status(400).json({
+        success: false,
+        message: 'Priority weight must be between 1 and 10'
+      });
+    }
+
+    // Validate practice questions length
+    if (practiceQuestions.some(q => q.length > 1000)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Practice questions cannot be more than 1000 characters each'
+      });
+    }
+
     const roadmap = await LearningRoadmap.findOne({
       _id: roadmapId,
       user: req.user.id
@@ -208,6 +239,43 @@ exports.updateTask = async (req, res, next) => {
       });
     }
 
+    // Validate updates according to LearningTask model
+    if (updates.skillName !== undefined) {
+      if (!updates.skillName || updates.skillName.trim().length === 0 || updates.skillName.length > 100) {
+        return res.status(400).json({
+          success: false,
+          message: 'Skill name is required and cannot be more than 100 characters'
+        });
+      }
+    }
+
+    if (updates.estimatedDuration !== undefined) {
+      if (updates.estimatedDuration < 0.5 || updates.estimatedDuration > 200) {
+        return res.status(400).json({
+          success: false,
+          message: 'Estimated duration must be between 0.5 and 200 hours'
+        });
+      }
+    }
+
+    if (updates.priorityWeight !== undefined) {
+      if (updates.priorityWeight < 1 || updates.priorityWeight > 10) {
+        return res.status(400).json({
+          success: false,
+          message: 'Priority weight must be between 1 and 10'
+        });
+      }
+    }
+
+    if (updates.practiceQuestions !== undefined) {
+      if (updates.practiceQuestions.some(q => q.length > 1000)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Practice questions cannot be more than 1000 characters each'
+        });
+      }
+    }
+
 
     Object.assign(task, updates);
     await task.save();
@@ -284,6 +352,48 @@ exports.addResource = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Type, link, and title are required'
+      });
+    }
+
+    // Validate resource type according to LearningTask model
+    const validResourceTypes = ['Article', 'Video', 'Documentation', 'Practice'];
+    if (!validResourceTypes.includes(type)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid resource type. Must be one of: ${validResourceTypes.join(', ')}`
+      });
+    }
+
+    // Validate URL format
+    const urlPattern = /^https?:\/\/.+/;
+    if (!urlPattern.test(link)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Resource link must be a valid URL starting with http:// or https://'
+      });
+    }
+
+    // Validate title length
+    if (title.length > 200) {
+      return res.status(400).json({
+        success: false,
+        message: 'Resource title cannot be more than 200 characters'
+      });
+    }
+
+    // Validate description length if provided
+    if (description && description.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'Resource description cannot be more than 500 characters'
+      });
+    }
+
+    // Validate estimated read time if provided
+    if (estimatedReadTime !== undefined && estimatedReadTime < 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Estimated read time must be at least 1 minute'
       });
     }
 
@@ -579,14 +689,11 @@ const updateUserSkillFromTaskCompletion = async (task, userId) => {
         lastValidated: new Date()
       });
 
-      const User = require('../models/User');
       await User.findByIdAndUpdate(
         userId,
         { $push: { skills: userSkill._id } }
       );
     }
-
-    console.log(`Updated skill ${task.skillName} for user ${userId} after task completion`);
   } catch (error) {
     console.error('Error updating user skill from task completion:', error);
   }

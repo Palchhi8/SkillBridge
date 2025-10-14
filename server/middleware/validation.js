@@ -32,12 +32,12 @@ exports.validateRegister = [
   
   body('careerStage')
     .optional()
-    .isIn(['Student', 'Entry Level', 'Mid Level', 'Senior Level', 'Lead/Manager', 'Executive'])
+    .isIn(['Student', 'Job Seeker', 'Mid-Career', 'Expert'])
     .withMessage('Invalid career stage'),
   
   body('currentLevel')
     .optional()
-    .isIn(['Beginner', 'Intermediate', 'Advanced', 'Expert'])
+    .isIn(['Beginner', 'Intermediate', 'Expert'])
     .withMessage('Invalid current level'),
   
   handleValidationErrors
@@ -72,12 +72,12 @@ exports.validateUpdateDetails = [
   
   body('careerStage')
     .optional()
-    .isIn(['Student', 'Entry Level', 'Mid Level', 'Senior Level', 'Lead/Manager', 'Executive'])
+    .isIn(['Student', 'Job Seeker', 'Mid-Career', 'Expert'])
     .withMessage('Invalid career stage'),
   
   body('currentLevel')
     .optional()
-    .isIn(['Beginner', 'Intermediate', 'Advanced', 'Expert'])
+    .isIn(['Beginner', 'Intermediate', 'Expert'])
     .withMessage('Invalid current level'),
   
   handleValidationErrors
